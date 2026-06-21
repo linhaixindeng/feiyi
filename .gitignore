@@ -1,0 +1,27 @@
+# ===== 后端 Java / Maven =====
+houduan/target/
+*.class
+*.jar
+*.war
+houduan/.mvn/wrapper/maven-wrapper.jar
+
+# ===== 前端 Node / Vite =====
+qianduan/node_modules/
+qianduan/dist/
+qianduan/.vite/
+
+# ===== IDE / 编辑器 =====
+.idea/
+houduan/.idea/
+.vscode/
+qianduan/.vscode/
+*.iml
+
+# ===== 日志 / 临时文件 =====
+*.log
+logs/
+*.tmp
+
+# ===== 操作系统 =====
+Thumbs.db
+.DS_Store

@@ -1,0 +1,216 @@
+-- 创建数据库（如果不存在）
+CREATE DATABASE IF NOT EXISTS intangible_culture
+DEFAULT CHARACTER SET utf8mb4
+DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE intangible_culture;
+
+-- 1. 管理员表
+CREATE TABLE `admin` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '管理员ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '登录账号',
+    `password` VARCHAR(255) NOT NULL COMMENT '登录密码（加密存储）',
+    `nickname` VARCHAR(50) DEFAULT NULL COMMENT '昵称',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='管理员表';
+
+-- 2. 普通用户表（前台登录注册）
+CREATE TABLE `user` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '用户名',
+    `password` VARCHAR(255) NOT NULL COMMENT '登录密码',
+    `email` VARCHAR(100) DEFAULT NULL COMMENT '邮箱',
+    `phone` VARCHAR(20) DEFAULT NULL COMMENT '手机号',
+    `avatar` VARCHAR(255) DEFAULT NULL COMMENT '头像URL',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_username` (`username`),
+    UNIQUE KEY `uk_email` (`email`),
+    UNIQUE KEY `uk_phone` (`phone`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- 3. 非遗项目类别表
+CREATE TABLE `heritage_category` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '类别ID',
+    `name` VARCHAR(100) NOT NULL COMMENT '类别名称（如传统音乐、传统舞蹈）',
+    `sort_order` INT NOT NULL DEFAULT 0 COMMENT '排序值（越小越靠前）',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='非遗项目类别表';
+
+-- 4. 非遗项目表
+CREATE TABLE `heritage_item` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '项目ID',
+    `name` VARCHAR(200) NOT NULL COMMENT '项目名称',
+    `category_id` INT UNSIGNED NOT NULL COMMENT '所属类别ID',
+    `cover_image` VARCHAR(255) DEFAULT NULL COMMENT '封面图片URL',
+    `summary` VARCHAR(500) DEFAULT NULL COMMENT '简介（短描述）',
+    `description` TEXT COMMENT '详细介绍（富文本）',
+    `location` VARCHAR(200) DEFAULT NULL COMMENT '所在地',
+    `inheritance_status` VARCHAR(50) DEFAULT NULL COMMENT '传承状态（如“濒危”“稳定”“已传承”）',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_category` (`category_id`),
+    KEY `idx_name` (`name`(50)),
+    KEY `idx_inheritance_status` (`inheritance_status`),
+    CONSTRAINT `fk_heritage_category` FOREIGN KEY (`category_id`) REFERENCES `heritage_category` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='非遗项目表';
+
+-- 5. 新闻资讯表
+CREATE TABLE `news` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '新闻ID',
+    `title` VARCHAR(200) NOT NULL COMMENT '标题',
+    `summary` VARCHAR(500) DEFAULT NULL COMMENT '摘要',
+    `content` TEXT COMMENT '内容（富文本）',
+    `cover_image` VARCHAR(255) DEFAULT NULL COMMENT '封面图片URL',
+    `publisher` VARCHAR(100) DEFAULT NULL COMMENT '发布单位',
+    `type` VARCHAR(50) DEFAULT NULL COMMENT '类型（如“公告”“行业新闻”）',
+    `is_focus` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否为焦点新闻（0-否，1-是）',
+    `view_count` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '浏览次数',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_is_focus` (`is_focus`),
+    KEY `idx_create_time` (`create_time`),
+    KEY `idx_type` (`type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='新闻资讯表';
+
+-- 6. 活动预告表
+CREATE TABLE `activity` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '活动ID',
+    `title` VARCHAR(200) NOT NULL COMMENT '活动标题',
+    `date` DATE NOT NULL COMMENT '活动日期',
+    `time` VARCHAR(50) DEFAULT NULL COMMENT '活动时间（如“09:00-17:00”）',
+    `location` VARCHAR(200) DEFAULT NULL COMMENT '活动地点',
+    `organizer` VARCHAR(100) DEFAULT NULL COMMENT '主办单位',
+    `contact` VARCHAR(100) DEFAULT NULL COMMENT '联系方式',
+    `details` TEXT COMMENT '活动详情（富文本）',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_date` (`date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='活动预告表';
+
+-- 7. 项目申报类别表（含申报须知）
+CREATE TABLE `application_category` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '申报类别ID',
+    `name` VARCHAR(100) NOT NULL COMMENT '类别名称（如“国家级非遗申报”“省级非遗申报”）',
+    `notice` TEXT COMMENT '申报须知/要求（富文本）',
+    `sort_order` INT NOT NULL DEFAULT 0 COMMENT '排序值',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目申报类别表';
+
+-- 8. 项目申报记录表（用户提交的申报）
+CREATE TABLE `project_application` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '申报ID',
+    `user_id` INT UNSIGNED NOT NULL COMMENT '申报用户ID',
+    `category_id` INT UNSIGNED NOT NULL COMMENT '申报类别ID',
+    `name` VARCHAR(200) NOT NULL COMMENT '项目名称',
+    `summary` VARCHAR(500) DEFAULT NULL COMMENT '项目简介',
+    `description` TEXT COMMENT '详细描述',
+    `pedigree` TEXT COMMENT '传承谱系',
+    `inheritor_info` TEXT COMMENT '传承人信息',
+    `contact` VARCHAR(100) NOT NULL COMMENT '联系方式（电话/邮箱）',
+    `status` TINYINT NOT NULL DEFAULT 0 COMMENT '审核状态（0-待审核，1-通过，2-拒绝）',
+    `audit_comment` VARCHAR(500) DEFAULT NULL COMMENT '审核意见',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user` (`user_id`),
+    KEY `idx_category` (`category_id`),
+    KEY `idx_status` (`status`),
+    KEY `idx_name` (`name`(50)),
+    CONSTRAINT `fk_application_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT `fk_application_category` FOREIGN KEY (`category_id`) REFERENCES `application_category` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目申报记录表';
+
+-- 9. 传承人表
+CREATE TABLE `inheritor` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '传承人ID',
+    `name` VARCHAR(50) NOT NULL COMMENT '姓名',
+    `skill` VARCHAR(200) DEFAULT NULL COMMENT '技艺专长',
+    `location` VARCHAR(200) DEFAULT NULL COMMENT '所在地',
+    `photo` VARCHAR(255) DEFAULT NULL COMMENT '照片URL',
+    `contribution` TEXT COMMENT '传承贡献',
+    `description` TEXT COMMENT '详细介绍',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_name` (`name`),
+    KEY `idx_location` (`location`(50))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='传承人表';
+
+-- 10. 关于我们表（单行配置）
+CREATE TABLE `about_us` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `introduction` TEXT COMMENT '平台简介',
+    `mission` TEXT COMMENT '使命',
+    `vision` TEXT COMMENT '愿景',
+    `values` TEXT COMMENT '价值观',
+    `contact_info` TEXT COMMENT '联系信息描述',
+    `address` VARCHAR(200) DEFAULT NULL COMMENT '地址',
+    `phone` VARCHAR(50) DEFAULT NULL COMMENT '联系电话',
+    `email` VARCHAR(100) DEFAULT NULL COMMENT '联系邮箱',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关于我们表（单行配置）';
+
+-- 11. 留言反馈表
+CREATE TABLE `message` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '留言ID',
+    `user_id` INT UNSIGNED DEFAULT NULL COMMENT '留言用户ID（未登录用户可为空）',
+    `name` VARCHAR(50) NOT NULL COMMENT '留言人姓名',
+    `email` VARCHAR(100) DEFAULT NULL COMMENT '邮箱',
+    `content` TEXT NOT NULL COMMENT '留言内容',
+    `reply` TEXT COMMENT '管理员回复',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '留言时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user` (`user_id`),
+    KEY `idx_create_time` (`create_time`),
+    CONSTRAINT `fk_message_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='留言反馈表';
+
+-- 12. 轮播图表
+CREATE TABLE `carousel` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '轮播图ID',
+    `image_url` VARCHAR(255) NOT NULL COMMENT '图片URL',
+    `title` VARCHAR(100) DEFAULT NULL COMMENT '标题',
+    `description` VARCHAR(200) DEFAULT NULL COMMENT '描述',
+    `sort_order` INT NOT NULL DEFAULT 0 COMMENT '排序（数字越小越靠前）',
+    `link_url` VARCHAR(255) DEFAULT NULL COMMENT '点击跳转链接',
+    `status` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态（0-禁用，1-启用）',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_status_sort` (`status`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='轮播图表';
+
+-- 插入初始化数据（可选）
+-- 默认管理员账号密码为 admin / 123456（实际密码需加密存储，示例使用bcrypt）
+INSERT INTO `admin` (`username`, `password`, `nickname`) VALUES 
+('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '超级管理员');  -- 密码: 123456 (示例bcrypt)
+
+-- 插入示例非遗类别
+INSERT INTO `heritage_category` (`name`, `sort_order`) VALUES 
+('传统音乐', 1),
+('传统舞蹈', 2),
+('传统戏剧', 3),
+('民间文学', 4),
+('传统美术', 5),
+('传统技艺', 6);
+
+-- 插入示例申报类别（含申报须知）
+INSERT INTO `application_category` (`name`, `notice`, `sort_order`) VALUES 
+('国家级非遗申报', '国家级非物质文化遗产代表性项目申报须知：\n1. 具有突出历史、文学、艺术、科学价值...\n2. 项目需传承百年以上，谱系清晰...', 1),
+('省级非遗申报', '省级非物质文化遗产申报要求：\n1. 在省内具有广泛影响力...\n2. 传承三代以上...', 2);

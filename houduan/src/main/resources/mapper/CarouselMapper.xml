@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.ytu.houduan.mapper.CarouselMapper">
+
+    <select id="selectList" resultType="Carousel">
+        SELECT * FROM carousel
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+        </where>
+        ORDER BY sort_order ASC
+    </select>
+    <insert id="insert">
+        INSERT INTO carousel (image_url, title, description, sort_order, link_url, status)
+        VALUES (#{carousel.imageUrl}, #{carousel.title}, #{carousel.description}, #{carousel.sortOrder}, #{carousel.linkUrl}, #{carousel.status})
+    </insert>
+    <update id="update">
+        UPDATE carousel
+        SET image_url = #{carousel.imageUrl},
+            title = #{carousel.title},
+            description = #{carousel.description},
+            sort_order = #{carousel.sortOrder},
+            status = #{carousel.status}
+        WHERE id = #{carousel.id}
+    </update>
+    <delete id="deleteById">
+        DELETE FROM carousel WHERE id = #{id}
+    </delete>
+</mapper>

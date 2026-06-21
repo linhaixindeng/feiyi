@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.ytu.houduan.mapper.NewsMapper">
+
+    <select id="selectList" resultType="News">
+        SELECT * FROM news
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="publisher != null and publisher != ''">
+                AND publisher LIKE CONCAT('%', #{publisher}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultType="News">
+        SELECT * FROM news WHERE id = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO news (title, summary, content, cover_image, publisher, type)
+        VALUES (#{news.title}, #{news.summary}, #{news.content},
+                #{news.coverImage}, #{news.publisher}, #{news.type})
+    </insert>
+
+    <update id="update">
+        UPDATE news
+        SET title = #{news.title},
+            summary = #{news.summary},
+            content = #{news.content},
+            cover_image = #{news.coverImage},
+            publisher = #{news.publisher},
+            type = #{news.type}
+        WHERE id = #{news.id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM news WHERE id = #{id}
+    </delete>
+
+    <update id="updateFocus">
+        UPDATE news SET is_focus = #{isFocus} WHERE id = #{id}
+    </update>
+
+</mapper>

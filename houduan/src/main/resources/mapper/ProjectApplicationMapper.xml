@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.ytu.houduan.mapper.ProjectApplicationMapper">
+
+    <select id="selectList" resultType="ProjectApplication">
+        SELECT pa.*, u.username AS username, c.name AS categoryName
+        FROM project_application pa
+        LEFT JOIN `user` u ON u.id = pa.user_id
+        LEFT JOIN application_category c ON c.id = pa.category_id
+        <where>
+            <if test="name != null and name != ''">
+                AND pa.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                AND pa.status = #{status}
+            </if>
+        </where>
+        ORDER BY pa.create_time DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO project_application
+            (user_id, category_id, name, summary, description, pedigree, inheritor_info, contact)
+        VALUES
+            (#{app.userId}, #{app.categoryId}, #{app.name}, #{app.summary}, #{app.description},
+             #{app.pedigree}, #{app.inheritorInfo}, #{app.contact})
+    </insert>
+
+    <update id="update">
+        UPDATE project_application
+        SET category_id = #{app.categoryId},
+            name = #{app.name},
+            summary = #{app.summary},
+            description = #{app.description},
+            pedigree = #{app.pedigree},
+            inheritor_info = #{app.inheritorInfo},
+            contact = #{app.contact}
+        WHERE id = #{app.id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM project_application WHERE id = #{id}
+    </delete>
+
+    <update id="audit">
+        UPDATE project_application
+        SET status = #{status},
+            audit_comment = #{auditComment}
+        WHERE id = #{id}
+    </update>
+</mapper>

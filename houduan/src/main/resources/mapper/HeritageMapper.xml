@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.ytu.houduan.mapper.HeritageMapper">
+
+    <select id="selectList" resultType="Heritage">
+        SELECT h.*, c.name AS categoryName
+        FROM heritage_item h
+        LEFT JOIN heritage_category c ON h.category_id = c.id
+        <where>
+            <if test="name != null and name != ''">
+                AND h.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND h.category_id = #{categoryId}
+            </if>
+            <if test="inheritanceStatus != null and inheritanceStatus != ''">
+                AND h.inheritance_status = #{inheritanceStatus}
+            </if>
+        </where>
+        ORDER BY h.create_time DESC
+    </select>
+
+    <select id="selectById" resultType="Heritage">
+        SELECT h.*, c.name AS categoryName
+        FROM heritage_item h
+        LEFT JOIN heritage_category c ON h.category_id = c.id
+        WHERE h.id = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO heritage_item
+            (name, category_id, cover_image, summary, description, location, inheritance_status)
+        VALUES
+            (#{heritage.name}, #{heritage.categoryId}, #{heritage.coverImage}, #{heritage.summary},
+             #{heritage.description}, #{heritage.location}, #{heritage.inheritanceStatus})
+    </insert>
+
+    <update id="update">
+        UPDATE heritage_item
+        SET name = #{heritage.name},
+            category_id = #{heritage.categoryId},
+            cover_image = #{heritage.coverImage},
+            summary = #{heritage.summary},
+            description = #{heritage.description},
+            location = #{heritage.location},
+            inheritance_status = #{heritage.inheritanceStatus}
+        WHERE id = #{heritage.id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM heritage_item WHERE id = #{id}
+    </delete>
+</mapper>

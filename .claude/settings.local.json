@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ide__getDiagnostics",
+      "Bash(git --version)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git -c user.name=\"feiyi-dev\" -c user.email=\"mailenpenn2@gmail.com\" commit -m \"Initial commit: 非遗管理系统后端 \\(轮播图/JWT登录/heritage+application JOIN/用户注册登录/图片上传\\)\" -q)",
+      "Bash(npm -v)",
+      "Bash(npx --yes create-vite@latest qianduan --template vue)",
+      "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://localhost:8080/api/admin/carousel/list\" -Headers @{token=\"test\"} -UseBasicParsing -TimeoutSec 5; Write-Output \"STATUS: $\\($r.StatusCode\\)\"; Write-Output $r.Content } catch { Write-Output \"ERROR: $\\($_.Exception.Message\\)\"; if \\($_.Exception.Response\\) { Write-Output \"HTTP STATUS: $\\([int]$_.Exception.Response.StatusCode\\)\" } })",
+      "PowerShell(npm install *)",
+      "PowerShell(& \"D:\\\\wodecode\\\\qcby\\\\xiangmu\\\\feiyi\\\\houduan\\\\mvnw.cmd\" -f \"D:\\\\wodecode\\\\qcby\\\\xiangmu\\\\feiyi\\\\houduan\\\\pom.xml\" spring-boot:run -q)",
+      "PowerShell(gh *)",
+      "PowerShell(Write-Output \"=== houduan 顶层 ===\"; Get-ChildItem -Force \"D:\\\\wodecode\\\\qcby\\\\xiangmu\\\\feiyi\\\\houduan\" | Select-Object Name; Write-Output \"=== qianduan 顶层 ===\"; Get-ChildItem -Force \"D:\\\\wodecode\\\\qcby\\\\xiangmu\\\\feiyi\\\\qianduan\" | Select-Object Name; Write-Output \"=== uploads 大小\\(MB\\) ===\"; \"{0:N1}\" -f \\(\\(Get-ChildItem -Recurse -File \"D:\\\\wodecode\\\\qcby\\\\xiangmu\\\\feiyi\\\\uploads\" -ErrorAction SilentlyContinue | Measure-Object Length -Sum\\).Sum / 1MB\\); Write-Output \"=== 整个项目大小\\(MB\\) ===\"; \"{0:N1}\" -f \\(\\(Get-ChildItem -Recurse -File \"D:\\\\wodecode\\\\qcby\\\\xiangmu\\\\feiyi\" -ErrorAction SilentlyContinue | Measure-Object Length -Sum\\).Sum / 1MB\\))",
+      "PowerShell(git *)"
+    ]
+  }
+}

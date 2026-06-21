@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.ytu.houduan.mapper.ActivityMapper">
+
+    <select id="selectList" resultType="Activity">
+        SELECT * FROM activity
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="organizer != null and organizer != ''">
+                AND organizer LIKE CONCAT('%', #{organizer}, '%')
+            </if>
+        </where>
+        ORDER BY date DESC
+    </select>
+
+    <select id="selectById" resultType="Activity">
+        SELECT * FROM activity WHERE id = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO activity (title, date, time, location, organizer, contact, details)
+        VALUES (#{activity.title}, #{activity.date}, #{activity.time}, #{activity.location},
+                #{activity.organizer}, #{activity.contact}, #{activity.details})
+    </insert>
+
+    <update id="update">
+        UPDATE activity
+        SET title = #{activity.title},
+            date = #{activity.date},
+            time = #{activity.time},
+            location = #{activity.location},
+            organizer = #{activity.organizer},
+            contact = #{activity.contact},
+            details = #{activity.details}
+        WHERE id = #{activity.id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM activity WHERE id = #{id}
+    </delete>
+
+</mapper>

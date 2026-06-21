@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.ytu.houduan.mapper.AboutUsMapper">
+
+    <select id="get" resultType="AboutUs">
+        SELECT * FROM about_us LIMIT 1
+    </select>
+
+    <update id="update">
+        UPDATE about_us
+        SET introduction = #{aboutUs.introduction},
+        mission = #{aboutUs.mission},
+        vision = #{aboutUs.vision},
+        `values` = #{aboutUs.values},
+        contact_info = #{aboutUs.contactInfo},
+        address = #{aboutUs.address},
+        phone = #{aboutUs.phone},
+        email = #{aboutUs.email}
+        WHERE id = #{aboutUs.id}
+    </update>
+
+</mapper>
